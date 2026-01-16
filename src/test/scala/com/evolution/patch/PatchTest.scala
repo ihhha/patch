@@ -15,8 +15,9 @@ import scala.util.Try
 class PatchTest extends AnyFunSuite with Matchers {
 
   test("all") {
-    implicit val P      = Patch.Maker[Id, Int, String]
-    implicit val change = Patch.Change[Int, String] { (state, _, _) => (state + 1).pure[Id] }
+    implicit val P: Patch.Maker[Id, Int, String] = Patch.Maker[Id, Int, String]
+    implicit val change: Patch.Change[Id, Int, String] =
+      Patch.Change[Int, String] { (state, _, _) => (state + 1).pure[Id] }
     val patch = for {
       _ <- ().patch[Id, Int, String]
       a <- P.lift { "a".pure[Id] }
@@ -34,8 +35,9 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("all complex") {
-    implicit val P      = Patch.Maker[Id, SeqNr, String]
-    implicit val change = Patch.Change[SeqNr, String] { (s, _, _) => (s + 1).pure[Id] }
+    implicit val P: Patch.Maker[Id, SeqNr, String] = Patch.Maker[Id, SeqNr, String]
+    implicit val change: Patch.Change[Id, SeqNr, String] =
+      Patch.Change[SeqNr, String] { (s, _, _) => (s + 1).pure[Id] }
 
     def lift[A](a: A) = {
       for {
@@ -91,7 +93,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("map/flatMap") {
-    implicit val P = Patch.Maker[IO, Int, String]
+    implicit val P: Patch.Maker[IO, Int, String] = Patch.Maker[IO, Int, String]
 
     val result = for {
       logs <- Ref[IO].of(List.empty[String])
@@ -136,7 +138,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("pure") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     ()
       .patch
       .run((), SeqNr.Min) shouldEqual Patch
@@ -146,7 +148,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("lift") {
-    implicit val P = Patch.Maker[Id, Unit, Int]
+    implicit val P: Patch.Maker[Id, Unit, Int] = Patch.Maker[Id, Unit, Int]
     "a"
       .pure[Id]
       .patchLift
@@ -157,7 +159,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("map") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     ()
       .patch
       .map { _.toString }
@@ -168,8 +170,9 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("seqNr") {
-    implicit val P      = Patch.Maker[Id, Unit, Unit]
-    implicit val change = Patch.Change.const[Unit](().pure[Id])
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
+    implicit val change: Patch.Change[Id, Unit, Unit] =
+      Patch.Change.const[Unit](().pure[Id])
     val patch = for {
       a <- P.seqNr
       _ <- ().patchEvent
@@ -186,15 +189,16 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("state") {
-    implicit val P = Patch.Maker[Id, String, Unit]
+    implicit val P: Patch.Maker[Id, String, Unit] = Patch.Maker[Id, String, Unit]
     P
       .state
       .run("state", SeqNr.Min) shouldEqual Patch.Result("state", SeqNr.Min, List.empty, (), "state").pure[Id]
   }
 
   test("event") {
-    implicit val P      = Patch.Maker[Id, Int, Int]
-    implicit val change = Patch.Change[Int, Int] { (state, _, event) => (state + event).pure[Id] }
+    implicit val P: Patch.Maker[Id, Int, Int] = Patch.Maker[Id, Int, Int]
+    implicit val change: Patch.Change[Id, Int, Int] =
+      Patch.Change[Int, Int] { (state, _, event) => (state + event).pure[Id] }
     val patch = for {
       a <- P.state
       _ <- 1.patchEvent
@@ -208,7 +212,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("effect") {
-    implicit val P = Patch.Maker[Id, Int, Int]
+    implicit val P: Patch.Maker[Id, Int, Int] = Patch.Maker[Id, Int, Int]
     0
       .patchEffect
       .run(0, SeqNr.Min)
@@ -216,7 +220,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("effect/flatMap") {
-    implicit val P = Patch.Maker[Id, Int, Int]
+    implicit val P: Patch.Maker[Id, Int, Int] = Patch.Maker[Id, Int, Int]
     0
       .patchEffect
       .flatMap { _ => ().patch }
@@ -225,7 +229,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("combine effect") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     val patch = for {
       _ <- 0.patchEffect
       _ <- ().patchEffect
@@ -239,7 +243,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("combine monadic effect") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     val patch = for {
       _ <- 0.some.patchEffect
       _ <- "a".some.patchEffect
@@ -250,7 +254,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("combine complex effect") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     val patch = for {
       _ <- 0.some.patchEffect
       _ <- ().patchEffect
@@ -266,7 +270,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("combine unit effect") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     val patch = for {
       _ <- ().patchEffect
       _ <- ().patchEffect
@@ -301,7 +305,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("effect.map") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     0
       .pure[Try]
       .patchEffect
@@ -317,7 +321,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("monad.map") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     0
       .patch
       .monad
@@ -331,8 +335,8 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("orElse") {
-    implicit val P = Patch.Maker[Either[Unit, *], Int, Int]
-    implicit val change = Patch.Change[Int, Int] { (s, _, e) =>
+    implicit val P: Patch.Maker[Either[Unit, *], Int, Int] = Patch.Maker[Either[Unit, *], Int, Int]
+    implicit val change: Patch.Change[Either[Unit, *], Int, Int] = Patch.Change[Int, Int] { (s, _, e) =>
       val s1 = s + e
       if (s1 >= 0) s1.asRight[Unit]
       else ().asLeft[Int]
@@ -344,14 +348,14 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("change") {
-    implicit val P = Patch.Maker[Id, Long, String]
+    implicit val P: Patch.Maker[Id, Long, String] = Patch.Maker[Id, Long, String]
     P
       .change { (s, _) => (s + 1, "e", "f", "a").pure[Id] }
       .run(0, SeqNr.Min) shouldEqual Patch.Result(1, 1L, List("e"), "f", "a")
   }
 
   test("change/flatMap") {
-    implicit val P = Patch.Maker[Id, List[(String, SeqNr)], SeqNr]
+    implicit val P: Patch.Maker[Id, List[(String, SeqNr)], SeqNr] = Patch.Maker[Id, List[(String, SeqNr)], SeqNr]
 
     def change(a: String) = {
       P.change { (s, seqNr) =>
@@ -380,15 +384,16 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("apply") {
-    implicit val P = Patch.Maker[Id, Long, String]
+    implicit val P: Patch.Maker[Id, Long, String] = Patch.Maker[Id, Long, String]
     P
       .apply { (s, _) => ((s + 1, "e").some, "f".pure[Id], "a").pure[Id] }
       .run(0, SeqNr.Min) shouldEqual Patch.Result(1, 1L, List("e"), "f".pure[Id], "a")
   }
 
   test("flatMap stacksafe") {
-    implicit val P      = Patch.Maker[Id, Unit, Unit]
-    implicit val change = Patch.Change[Unit, Unit] { (_, _, _) => ().pure[Id] }
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
+    implicit val change: Patch.Change[Id, Unit, Unit] =
+      Patch.Change[Unit, Unit] { (_, _, _) => ().pure[Id] }
     val patch = for {
       _ <- P.state
       _ <- P.event(())
@@ -409,8 +414,9 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("tailRecM stacksafe") {
-    implicit val P      = Patch.Maker[IO, Unit, Unit]
-    implicit val change = Patch.Change[Unit, Unit] { (_, _, _) => ().pure[IO] }
+    implicit val P: Patch.Maker[IO, Unit, Unit] = Patch.Maker[IO, Unit, Unit]
+    implicit val change: Patch.Change[IO, Unit, Unit] =
+      Patch.Change[Unit, Unit] { (_, _, _) => ().pure[IO] }
     val patch = for {
       _ <- P.state
       _ <- P.event(())
@@ -424,7 +430,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("flatten") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     ()
       .patch
       .patch
@@ -433,7 +439,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("flatten1") {
-    implicit val P = Patch.Maker[Id, Unit, Unit]
+    implicit val P: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
     ()
       .some
       .patchEffect
@@ -443,7 +449,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("optional") {
-    implicit val P = Patch.Maker[Either[String, *], Unit, Unit]
+    implicit val P: Patch.Maker[Either[String, *], Unit, Unit] = Patch.Maker[Either[String, *], Unit, Unit]
     val patch = for {
       a <- "ok"
         .asRight[String]
@@ -464,7 +470,7 @@ class PatchTest extends AnyFunSuite with Matchers {
   }
 
   test("attempt") {
-    implicit val P = Patch.Maker[Either[String, *], Unit, Unit]
+    implicit val P: Patch.Maker[Either[String, *], Unit, Unit] = Patch.Maker[Either[String, *], Unit, Unit]
     val patch = for {
       a <- "ok"
         .asRight[String]

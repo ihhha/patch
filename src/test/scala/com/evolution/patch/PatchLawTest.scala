@@ -3,6 +3,7 @@ package com.evolution.patch
 import com.evolution.patch.Patch.implicits._
 import cats.kernel.laws.discipline.MonoidTests
 import cats.laws.discipline.MonadTests
+import cats.laws.discipline.SemigroupalTests.Isomorphisms
 import cats.{Eq, Id}
 import org.scalacheck.Arbitrary
 import org.scalatest.funsuite.AnyFunSuite
@@ -13,7 +14,7 @@ class PatchLawTest extends AnyFunSuite with FunSuiteDiscipline with Configuratio
 
   type Patch[A] = com.evolution.patch.Patch[Id, Unit, Unit, Unit, A]
 
-  private implicit val maker = Patch.Maker[Id, Unit, Unit]
+  private implicit val maker: Patch.Maker[Id, Unit, Unit] = Patch.Maker[Id, Unit, Unit]
 
   implicit def eqPatch[A]: Eq[Patch[A]] = (x: Patch[A], y: Patch[A]) => {
 
@@ -29,6 +30,8 @@ class PatchLawTest extends AnyFunSuite with FunSuiteDiscipline with Configuratio
         .map { _.patch }
     }
   }
+
+  implicit def isomorphismsPatch: Isomorphisms[Patch] = Isomorphisms.invariant[Patch]
 
   checkAll("Patch", MonadTests[Patch].monad[Int, Int, String])
 
